@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym log</title>
+<meta name="description" content="Beginner 8-week gym plan with workout logging, progress charts, body tracking and reminders.">
+<meta name="theme-color" content="#0b6e69">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gym log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <h1>Gym log <span class="net" id="net" hidden>Offline</span></h1>
+    <div class="wk">
+      <button id="wkPrev" type="button" aria-label="Previous week">‹</button>
+      <strong id="wkLabel">Week 1 of 8</strong>
+      <button id="wkNext" type="button" aria-label="Next week">›</button>
+    </div>
+  </div>
+  <div class="sub-row"><p id="wkSum">2 × 12 · very easy · rest 90 s</p><button class="rest" id="rest" type="button" hidden>Rest 1:30</button></div>
+</header>
+
+<main>
+  <section class="view on" id="v-work" aria-label="Workouts">
+    <div class="today" id="today"></div>
+    <div class="banner" id="weekDone" hidden></div>
+    <div class="pills" id="pills" role="tablist"></div>
+    <div class="pager" id="pager" tabindex="0" aria-label="Workouts, swipe sideways"></div>
+  </section>
+
+  <section class="view" id="v-prog" aria-label="Progress">
+    <div class="scroll">
+      <div class="tiles">
+        <div class="tile"><b id="pStreak">0</b><span>Week streak (3+ sessions a week)</span></div>
+        <div class="tile"><b id="pWeek">0/3</b><span>Sessions this week</span></div>
+        <div class="tile"><b id="pTotal">0</b><span>Workouts completed</span></div>
+        <div class="tile"><b id="pPRs">0</b><span>Personal records</span></div>
+      </div>
+      <div class="card"><h2>Sessions per week</h2><div class="chart" id="cWeeks"></div></div>
+      <div class="card">
+        <h2>Exercise progress</h2>
+        <label><span class="lbl">Exercise</span><span class="f"><select id="exPick"></select></span></label>
+        <div class="chart" id="cEx"></div>
+      </div>
+      <div class="card"><h2>Personal records</h2><div class="tw" id="prList"></div></div>
+      <div class="card"><h2>Cardio minutes per week</h2><div class="chart" id="cCardio"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-body" aria-label="Body">
+    <div class="scroll">
+      <div class="tiles">
+        <div class="tile"><b id="tNow">–</b><span id="tNowL">Latest weight</span></div>
+        <div class="tile"><b id="tChg">–</b><span id="tChgL">Change since first entry</span></div>
+      </div>
+      <div class="card"><h2>Weight over time</h2><div class="chart" id="chart"></div></div>
+      <form class="card" id="bform">
+        <h2>Add an entry</h2>
+        <label><span class="lbl">Date</span><span class="f"><input type="date" id="bDate" style="padding-right:12px"></span></label>
+        <label><span class="lbl">Body weight</span><span class="f"><input id="bW" inputmode="decimal" autocomplete="off"><span class="uW">lb</span></span></label>
+        <div class="grid2">
+          <label><span class="lbl">Waist</span><span class="f"><input id="bWaist" inputmode="decimal" autocomplete="off"><span class="uL">in</span></span></label>
+          <label><span class="lbl">Chest</span><span class="f"><input id="bChest" inputmode="decimal" autocomplete="off"><span class="uL">in</span></span></label>
+          <label><span class="lbl">Hips</span><span class="f"><input id="bHips" inputmode="decimal" autocomplete="off"><span class="uL">in</span></span></label>
+          <label><span class="lbl">Arm</span><span class="f"><input id="bArms" inputmode="decimal" autocomplete="off"><span class="uL">in</span></span></label>
+          <label><span class="lbl">Thigh</span><span class="f"><input id="bThighs" inputmode="decimal" autocomplete="off"><span class="uL">in</span></span></label>
+        </div>
+        <button class="big" type="submit">Save entry</button>
+        <p class="msg" id="bMsg" role="status"></p>
+        <p class="hint">Fill in only what you measured. Measure at the same time of day, same spot each time.</p>
+      </form>
+      <div class="card"><h2>Change since first entry</h2><div class="tw" id="bChg"></div></div>
+      <div class="card">
+        <h2>Progress photos</h2>
+        <div id="phCmp"></div>
+        <div class="pgrid" id="phGrid"></div>
+        <label class="big filebtn" id="phAdd" style="display:grid;place-items:center">Add photo<input type="file" id="phFile" accept="image/*" aria-label="Add progress photo"></label>
+        <p class="msg" id="phMsg" role="status"></p>
+        <p class="hint">Photos are private to your account. Same spot, same lighting and same time of day make changes easier to see.</p>
+      </div>
+      <div class="card"><h2>History</h2><div id="bHist"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-plan" aria-label="Plan">
+    <div class="scroll">
+      <div class="card"><h2 id="schedH">This week</h2><div id="sched"></div></div>
+      <div class="card"><h2>8-week progression</h2><p style="color:var(--mute);font-size:13px">Tap a week to switch to it.</p><div class="tw" id="prog"></div></div>
+      <div class="card" id="remCard"><h2>Workout reminders</h2><div id="rem"></div></div>
+      <div class="card"><h2>Before every session</h2>
+        <ul><li>Warm up first. Each strength workout starts with a 5-minute warm-up checklist.</li>
+        <li>Muscle effort and mild next-day soreness are normal. Sharp pain, joint pain, dizziness or chest discomfort are not: stop the exercise.</li>
+        <li>If you have an injury or a medical condition, check with your doctor before starting.</li></ul></div>
+      <div class="card"><h2>When to add weight</h2>
+        <p>When you finish every set at the top rep target with good form in two sessions in a row, go up by the smallest step next time: one pin on a machine or the next dumbbell pair. If you can't reach the lower rep target, go back down a step. The app shows a note on each exercise when this applies.</p></div>
+      <div class="card"><h2>Cardio effort</h2>
+        <ul><li><b>Easy:</b> you can hold a full conversation.</li><li><b>Moderate:</b> you can talk in short sentences.</li><li><b>Brisk:</b> only a few words at a time.</li></ul></div>
+      <div class="card"><h2>Eating for fat loss</h2>
+        <ul><li>Build meals around protein and vegetables.</li><li>Cut back on sugary drinks and drink water.</li><li>Keep sleep regular. Consistency beats strict diets.</li></ul></div>
+      <div class="card"><h2>Backup and export</h2>
+        <div class="btnrow"><button class="big" type="button" id="expJson">Save backup</button><button class="big ghost" type="button" id="expCsv">Export sets (CSV)</button></div>
+        <label class="big ghost filebtn" style="display:grid;place-items:center">Restore from backup<input type="file" id="impFile" accept="application/json,.json" aria-label="Restore from backup file"></label>
+        <p class="msg" id="expMsg" role="status"></p>
+        <p class="hint">Restoring merges the file with what's here; newer entries win and nothing is deleted.</p>
+      </div>
+      <div class="card"><h2>Units</h2>
+        <div class="row"><span>Weight</span><div class="seg" id="segW"><button type="button" data-v="lb">lb</button><button type="button" data-v="kg">kg</button></div></div>
+        <div class="row"><span>Measurements</span><div class="seg" id="segL"><button type="button" data-v="in">in</button><button type="button" data-v="cm">cm</button></div></div>
+        <p style="color:var(--mute);font-size:13px">Switching units changes the labels only. Numbers you already entered stay as typed.</p></div>
+      <div class="card"><h2>Account and sync</h2><p id="acct" role="status"></p>
+        <div class="btnrow"><button class="big ghost" type="button" id="syncNow">Sync now</button><button class="big ghost" type="button" id="signOut">Sign out</button></div></div>
+      <p class="hint" id="ver">Gym log</p>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <div class="sh-h"><div><h2 id="shT">Exercise</h2><p id="shE"></p></div><button id="shX" type="button" aria-label="Close">✕</button></div>
+    <div id="shB"></div>
+  </div>
+</div>
+
+<div class="auth" id="auth" hidden>
+  <form id="authForm" novalidate>
+    <img src="icons/icon-192.png" alt="">
+    <h1>Gym log</h1>
+    <p id="authSub">Sign in to keep your workouts, body log and photos synced to your account.</p>
+    <label><span class="lbl">Email</span><span class="f"><input type="email" id="aEmail" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></span></label>
+    <label id="aPassWrap"><span class="lbl">Password</span><span class="f"><input type="password" id="aPass" autocomplete="current-password"></span></label>
+    <button class="big" type="submit" id="aGo">Sign in</button>
+    <p class="msg" id="aMsg" role="status"></p>
+    <button class="link" type="button" id="aMode">New here? Create an account</button>
+    <button class="link" type="button" id="aForgot">Forgot password?</button>
+    <button class="link" type="button" id="aLocal">Use without an account (this phone only)</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-tab="work" class="on">Workouts</button>
+  <button type="button" data-tab="prog">Progress</button>
+  <button type="button" data-tab="body">Body</button>
+  <button type="button" data-tab="plan">Plan</button>
+</nav>
+
+<script src="vendor/supabase.js"></script>
+<script src="plan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
